@@ -1,4 +1,9 @@
 import { createApi } from './src/hubspot.js';
+
+// The page runs on GitHub Pages. Calls to HubSpot go through this relay (a Cloudflare Worker).
+// When the page is opened from the Worker's own address, no relay address is needed.
+const RELAY_URL = 'https://hubspot-deal-contacts.divyppoddar.workers.dev';
+const RELAY_BASE = /\.github\.io$/.test(location.hostname) ? RELAY_URL : '';
 import { createDemoApi, DEMO_SETTINGS } from './src/demo.js';
 import { buildReport, applyAccepted, reportToCsv, decideRows, countDecisions, actionable } from './src/engine.js';
 import { DEFAULT_SETTINGS, ACTIONS, normaliseDomains, parseDealIds, whySummary } from './src/logic.js';
@@ -62,7 +67,7 @@ $('connect').addEventListener('click', async () => {
   $('connect').disabled = true;
   $('connect-msg').textContent = 'Connecting...';
   try {
-    api = createApi({ token });
+    api = createApi({ token, base: RELAY_BASE });
     const pipelines = await api.listDealPipelines();
     const saved = loadSaved();
     $('demo-banner').hidden = true;

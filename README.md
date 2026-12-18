@@ -41,21 +41,21 @@ It never removes anyone from a deal and never deletes anything.
    npx wrangler login
    npx wrangler deploy
    ```
-   Wrangler prints your address, like `https://hubspot-deal-contacts.<you>.workers.dev`. The page and the proxy are both served from there.
+   Wrangler prints your relay address, like `https://hubspot-deal-contacts.<you>.workers.dev`. Put it in `RELAY_URL` at the top of `docs/app.js`, and put your GitHub Pages address (like `https://<you>.github.io`) in `ALLOWED_ORIGIN` in `wrangler.toml`. You can also connect the repo to Cloudflare in its dashboard instead of using the terminal, and it redeploys on every push.
 
-3. **Open that address**, paste the token, press Connect, pick the pipeline, and run the dry run.
+3. **Publish the page.** In the repo, open Settings, Pages, choose "Deploy from a branch", branch `main`, folder `/docs`. Open `https://<you>.github.io/hubspot-deal-contacts/`, paste the token, press Connect, pick the pipeline, and run the dry run.
 
 4. Review the list. Every person starts undecided. Press Accept or Reject on each person, or use "Accept all safe", "Reject all", or the per-deal buttons to do it in bulk. Press Apply. Only accepted people are processed.
 
 **Want to look first?** Press "Try with sample data" on the page. It runs the whole flow on invented deals and touches nothing real.
 
-Before you share the repo, edit the two lines at the top of `public/app.js` (`PREFILL_INTERNAL`, `PREFILL_PARTNERS`) to your own domains, or just type them into the page.
+Before you share the repo, edit the two lines at the top of `docs/app.js` (`PREFILL_INTERNAL`, `PREFILL_PARTNERS`) to your own domains, or just type them into the page.
 
 ## Safety
 
 - The proxy only allows the 10 calls this tool needs. Every delete, every deal write and every other HubSpot endpoint is refused (see `worker/index.js`).
 - The token travels in a header, never in a URL, and is never logged or stored.
-- Anyone with the address could use the proxy with their own token, and could only do what the list above allows. To lock it down, put the Worker behind Cloudflare Access.
+- The relay only answers browsers that load the page from your GitHub Pages address. Anyone who calls it directly with their own token could still only do what the list above allows. To lock it down further, put the Worker behind Cloudflare Access.
 
 ## Develop
 
@@ -65,11 +65,11 @@ npm run dev     # run locally
 ```
 
 Files:
-- `public/src/logic.js`: the rules. No network.
-- `public/src/engine.js`: dry run and apply.
-- `public/src/hubspot.js`: the HubSpot calls.
+- `docs/src/logic.js`: the rules. No network.
+- `docs/src/engine.js`: dry run and apply.
+- `docs/src/hubspot.js`: the HubSpot calls.
 - `worker/index.js`: the proxy.
-- `public/index.html`, `public/app.js`: the page.
+- `docs/index.html`, `docs/app.js`: the page.
 
 ## Known limits
 

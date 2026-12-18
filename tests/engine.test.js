@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildReport, applyAccepted, reportToCsv, decideRows, countDecisions, resolveDeals } from '../public/src/engine.js';
-import { createApi } from '../public/src/hubspot.js';
-import { createDemoApi } from '../public/src/demo.js';
-import { ACTIONS } from '../public/src/logic.js';
+import { buildReport, applyAccepted, reportToCsv, decideRows, countDecisions, resolveDeals } from '../docs/src/engine.js';
+import { createApi } from '../docs/src/hubspot.js';
+import { createDemoApi } from '../docs/src/demo.js';
+import { ACTIONS } from '../docs/src/logic.js';
 
 const settings = { internalDomains: ['ourco.example'], partnerDomains: [], maxRecipients: 15 };
 const pipe = { type: 'pipeline', pipelineId: 'p' };

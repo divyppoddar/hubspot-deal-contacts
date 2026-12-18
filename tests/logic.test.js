@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyseEmails, decide, extractAddresses, guessNameFromAddress, ACTIONS } from '../public/src/logic.js';
+import { analyseEmails, decide, extractAddresses, guessNameFromAddress, ACTIONS } from '../docs/src/logic.js';
 
 const settings = { internalDomains: ['ourco.example'], partnerDomains: ['partner.example'], maxRecipients: 15 };
 const mail = (o) => ({ id: String(Math.random()), subject: 'Proposal', timestamp: '2026-12-01T10:00:00Z', ...o });
@@ -91,7 +91,7 @@ test('a contact whose secondary address appears in the emails counts as already 
   assert.equal(rows[0].action, ACTIONS.ALREADY);
 });
 
-import { parseDealIds } from '../public/src/logic.js';
+import { parseDealIds } from '../docs/src/logic.js';
 test('deal ids can be typed, comma separated, or pasted as HubSpot links', () => {
   assert.deepEqual(parseDealIds('123456789, 987654321\n123456789'), ['123456789', '987654321']);
   assert.deepEqual(parseDealIds('https://app.hubspot.com/contacts/1/record/0-3/555666777?x=1 and 111222333'), ['555666777', '111222333']);

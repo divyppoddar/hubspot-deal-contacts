@@ -2,11 +2,11 @@ name = "hubspot-deal-contacts"
 main = "worker/index.js"
 compatibility_date = "2025-01-01"
 
-# The page lives in ./public and is served by the same Worker.
+# The page lives in ./docs. GitHub Pages serves it, and this Worker can serve the same files too.
 [assets]
-directory = "./public"
+directory = "./docs"
 binding = "ASSETS"
 
-# Only needed if you host the page somewhere other than this Worker (for example GitHub Pages).
-# [vars]
-# ALLOWED_ORIGIN = "https://yourname.github.io"
+# The GitHub Pages address that is allowed to call the relay.
+[vars]
+ALLOWED_ORIGIN = "https://divyppoddar.github.io"
