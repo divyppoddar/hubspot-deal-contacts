@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deal contacts</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1d1d1b; --muted: #6b6a63; --line: #e3e1d8;
+    --accent: #c2410c; --accent-ink: #ffffff; --ok: #166534; --bad: #b91c1c; --warn-bg: #fef3c7; --warn-ink: #78350f;
+    --field: #fbfaf7; --okbg: #e7f5ec; --badbg: #fdecea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14130f; --card: #1d1c17; --ink: #efede4; --muted: #a09e92; --line: #34322a;
+      --accent: #fb923c; --accent-ink: #1a0e03; --ok: #4ade80; --bad: #f87171; --warn-bg: #3b2f0b; --warn-ink: #fde68a;
+      --field: #25241e; --okbg: #15301e; --badbg: #3a1613;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14130f; --card: #1d1c17; --ink: #efede4; --muted: #a09e92; --line: #34322a;
+    --accent: #fb923c; --accent-ink: #1a0e03; --ok: #4ade80; --bad: #f87171; --warn-bg: #3b2f0b; --warn-ink: #fde68a;
+    --field: #25241e; --okbg: #15301e; --badbg: #3a1613;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header, main { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 32px; padding-bottom: 8px; }
+  main { padding-bottom: 60px; }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 17px; margin: 0 0 12px; }
+  p { margin: 0 0 10px; }
+  .lede { color: var(--muted); max-width: 70ch; }
+  section.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin: 16px 0; }
+  [hidden] { display: none !important; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 4px; }
+  input[type=text], input[type=password], input[type=number], select, textarea {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--field); color: var(--ink); font: inherit; }
+  textarea { min-height: 64px; resize: vertical; }
+  button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--muted); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  button.ghost { background: var(--card); }
+  button.small { padding: 3px 10px; font-size: 13px; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 12px; }
+  .muted, .hint { color: var(--muted); font-size: 13px; }
+  .banner { background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; padding: 8px 12px; margin: 12px 0 0; font-size: 14px; }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .stat { border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; min-width: 120px; background: var(--field); }
+  .stat b { display: block; font-size: 20px; }
+  .source { display: block; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 0 8px; cursor: pointer; color: var(--ink); font-size: 15px; background: var(--field); }
+  .source.on { border-color: var(--accent); }
+  .source input[type=radio] { margin-right: 8px; accent-color: var(--accent); }
+  .source .body { margin-top: 8px; }
+  details.deal { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
+  details.deal summary { cursor: pointer; font-weight: 600; padding: 8px 12px; background: var(--field); }
+  .dealbar { display: flex; gap: 8px; margin: 0; padding: 8px 12px 4px; }
+  .person { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); }
+  .person.accepted { background: var(--okbg); }
+  .person.rejected { background: var(--badbg); opacity: .8; }
+  .person .btns { display: flex; gap: 6px; align-items: center; }
+  .person button.on-accept { background: var(--ok); border-color: var(--ok); color: #fff; font-weight: 600; }
+  .person button.on-reject { background: var(--bad); border-color: var(--bad); color: #fff; font-weight: 600; }
+  .person button.off { background: var(--card); color: var(--muted); border-color: var(--line); }
+  .tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--warn-bg); color: var(--warn-ink); margin-left: 6px; }
+  .tag.attach, .tag.create { background: var(--okbg); color: var(--ok); }
+  .err { color: var(--bad); }
+  progress { width: 100%; height: 14px; margin-top: 10px; }
+  .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 8px; }
+  .ba { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: stretch; margin-top: 12px; }
+  .ba-box { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--field); display: grid; gap: 8px; align-content: start; min-width: 0; }
+  .ba-title { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+  .ba-box .ba-title { margin: 0; }
+  .ba-arrow { align-self: center; font-size: 22px; color: var(--accent); }
+  .mini { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 14px; }
+  .mini.bad-box { border-color: var(--bad); }
+  .mini.ok-box { border-color: var(--ok); }
+  ol.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  ol.steps li { display: flex; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--field); }
+  ol.steps p { margin: 2px 0 0; }
+  .n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 16px; }
+  .rules ul { margin: 6px 0 0; padding-left: 18px; font-size: 14px; }
+  .rules li { margin-bottom: 4px; }
+  .safe-line { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+  @media (max-width: 640px) { .ba { grid-template-columns: 1fr; } .ba-arrow { transform: rotate(90deg); justify-self: center; } }
+  .statement { font-size: 16px; max-width: 75ch; margin-bottom: 14px; }
+  .sub-h { font-size: 15px; margin: 20px 0 10px; }
+  .impact { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .impact > div { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--field); min-width: 0; }
+  .impact p { margin: 4px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">HubSpot tool · Deals</div>
+  <h1>Deal Contacts</h1>
+  <p class="lede">Adds the people on a deal's emails to the deal, and creates the contacts that are missing, so deal owners stop doing it by hand. Nothing changes until you approve each person.</p>
+</header>
+<main>
+  <section class="card" id="s-problem">
+    <h2>The problem in HubSpot</h2>
+    <p class="statement">Emails logged on a deal do not sync their people to the deal. HubSpot attaches the email, but not the contacts on it. So the deal owner has to add each person to the deal by hand, and create the contact first if it does not exist. This is manual, repetitive work on every deal.</p>
+    <div class="ba">
+      <div class="ba-box">
+        <div class="ba-title">Today</div>
+        <div class="mini"><b>Email on the deal:</b> "Re: Site survey scope"<br>From Liam Ortiz · CC Maya Patel, Pat Partner</div>
+        <div class="mini bad-box"><b>Deal's Contacts:</b> Liam Ortiz<br><span class="hint">Maya and Pat are on the email but not on the deal.</span></div>
+      </div>
+      <div class="ba-arrow" aria-hidden="true">→</div>
+      <div class="ba-box">
+        <div class="ba-title">With this tool</div>
+        <div class="mini"><b>Email on the deal:</b> same email</div>
+        <div class="mini ok-box"><b>Deal's Contacts:</b> Liam Ortiz, Maya Patel <span class="tag create">new contact</span><br><span class="hint">Pat is a partner, so she waits for your decision.</span></div>
+      </div>
+    </div>
+      <h3 class="sub-h">What it costs the business</h3>
+    <div class="impact">
+      <div><b>Deal owners lose time</b><p class="hint">Every CC'd or forwarded person means opening the deal, finding or creating the contact, and associating them. Across a pipeline this is hours of repeat work.</p></div>
+      <div><b>Deals look single-threaded</b><p class="hint">Only one or two contacts show on a deal that has five people on the email thread. Stakeholder coverage and deal-risk reviews read wrong.</p></div>
+      <div><b>Contact data stays incomplete</b><p class="hint">People who were never created as contacts are missing from the CRM, so they are missed in outreach, segments and reporting.</p></div>
+      <div><b>Automation misses people</b><p class="hint">Workflows, sequences, lead scoring and attribution work off deal contacts. Anyone not attached never triggers them.</p></div>
+    </div>
+  </section>
+
+  <section class="card" id="s-how">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><span class="n">1</span><div><b>Choose deals</b><p class="hint">A whole pipeline, specific deals (IDs or links), or a HubSpot segment.</p></div></li>
+      <li><span class="n">2</span><div><b>Dry run</b><p class="hint">The tool reads every email on those deals and lists who is missing. Nothing changes in HubSpot.</p></div></li>
+      <li><span class="n">3</span><div><b>Accept or reject</b><p class="hint">Go person by person, or accept a whole deal or all safe people in one click.</p></div></li>
+      <li><span class="n">4</span><div><b>Apply</b><p class="hint">Only accepted people are added to the deal. Missing contacts are created first.</p></div></li>
+    </ol>
+    <div class="rules">
+      <div><div class="ba-title">Added to the deal</div>
+        <ul><li>Anyone who sent, received (To) or was CC'd on a deal email, any number of times</li><li>No date limit, all emails on the deal are read</li><li>People with no HubSpot contact yet get one created</li></ul></div>
+      <div><div class="ba-title">Skipped or held for you</div>
+        <ul><li>Your own team, calendar replies, auto-replies and no-reply senders are skipped</li><li>Emails sent to more than 15 people (newsletters) are skipped</li><li>Partner staff and possible duplicates are held until you decide</li></ul></div>
+    </div>
+    <p class="hint safe-line">Safe by design: nothing is ever removed or deleted, and the dry run always comes first.</p>
+  </section>
+
+
+  <div class="banner" id="demo-banner" hidden><b>Sample data.</b> Everything here is invented. Nothing real is read or changed.</div>
+
+  <section class="card" id="s-connect">
+    <h2>Step 1 · Connect to HubSpot</h2>
+    <label for="token">HubSpot private app token</label>
+    <input id="token" type="password" autocomplete="off" placeholder="pat-...">
+    <p class="muted">Kept in this tab only. It is sent to this site's own proxy with each request and never saved.</p>
+    <div class="row">
+      <button id="connect" class="primary">Connect</button>
+      <button id="demo" class="ghost">Try with sample data</button>
+      <span id="connect-msg" class="muted"></span>
+    </div>
+  </section>
+
+  <section class="card" id="s-settings" hidden>
+    <h2>Step 2 · Choose deals and run the dry run</h2>
+    <label class="source on" id="src-pipeline">
+      <input type="radio" name="src" value="pipeline" checked>Every open deal in a pipeline
+      <div class="body"><select id="pipeline"></select></div>
+    </label>
+    <label class="source" id="src-ids">
+      <input type="radio" name="src" value="ids">Specific deals
+      <div class="body"><textarea id="ids" placeholder="Deal IDs or pasted HubSpot deal links, separated by commas or new lines"></textarea>
+        <span class="muted">Closed deals are fine here, since you picked them.</span></div>
+    </label>
+    <label class="source" id="src-list">
+      <input type="radio" name="src" value="list">A segment (HubSpot list of deals)
+      <div class="body"><input id="listid" type="text" placeholder="List ID">
+        <span class="muted">It's the number at the end of the segment's web address in HubSpot.</span></div>
+    </label>
+
+    <label for="internal">Your own company domains (never attached)</label>
+    <input id="internal" type="text">
+    <label for="partners">Partner domains (listed, held back until you accept them)</label>
+    <input id="partners" type="text" placeholder="optional, comma separated">
+    <label for="maxrec">Ignore emails sent to more than this many people</label>
+    <input id="maxrec" type="number" min="2" max="200">
+    <div class="row"><button id="run" class="primary">Run dry run</button><span id="run-msg" class="muted"></span></div>
+    <progress id="bar" value="0" max="1" hidden></progress>
+  </section>
+
+  <section class="card" id="s-results" hidden>
+    <h2>Steps 3 and 4 · Review, then apply</h2>
+    <div class="stats" id="stats"></div>
+    <p class="muted" id="notes"></p>
+    <div class="row">
+      <button id="accept-safe" class="ghost">Accept all safe</button>
+      <button id="reject-all" class="ghost">Reject all</button>
+      <button id="reset" class="ghost">Clear choices</button>
+      <button id="csv" class="ghost">Download CSV</button>
+    </div>
+    <div class="row">
+      <button id="apply" class="primary">Apply accepted</button>
+      <span class="muted" id="counts"></span>
+    </div>
+    <p class="muted" id="apply-msg"></p>
+    <div id="deals"></div>
+  </section>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

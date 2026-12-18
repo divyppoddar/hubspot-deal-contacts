@@ -1,0 +1,12 @@
+name = "hubspot-deal-contacts"
+main = "worker/index.js"
+compatibility_date = "2025-01-01"
+
+# The page lives in ./public and is served by the same Worker.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# Only needed if you host the page somewhere other than this Worker (for example GitHub Pages).
+# [vars]
+# ALLOWED_ORIGIN = "https://yourname.github.io"
